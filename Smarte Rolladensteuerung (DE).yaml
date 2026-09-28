@@ -1,5 +1,5 @@
 blueprint:
-  name: Smarte Rolladensteuerung mit Sonnenschutz (2026 Update)
+  name: Neue Verschattung - automatische Steuerung für Sonnenschutz (2026 Update)
   description: '**Version: 2026.01** <br /> Dies ist eine weitgehend vollständige Automatisierung
     für Rollläden. Es werden zwei Hauptbereiche abgedeckt: a) tägliches Hoch- und
     Runterfahren, b) Verschattung gegen zu viel Sonneneinstrahlung.
@@ -610,6 +610,48 @@ blueprint:
             - binary_sensor
           multiple: false
           reorder: false
+    notification_devices:
+      name: "\U0001F514 Benachrichtigungs-Geräte"
+      description: "Geräte mit der Home-Assistant-Companion-App, die benachrichtigt
+        werden sollen, wenn das Fenster zu lange offen ist. Leer lassen, wenn keine
+        Benachrichtigungen gewünscht sind. \n\n`Optional`"
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+          - integration: mobile_app
+    notification_timeout:
+      name: "\U0001F514 Benachrichtigung nach X Minuten (Fenster offen)"
+      description: "Nach wie vielen Minuten mit offenem Fenster eine Push-Benachrichtigung
+        gesendet werden soll. \n\n`Optional`"
+      default: 45
+      selector:
+        number:
+          min: 5.0
+          max: 240.0
+          step: 1.0
+          mode: slider
+          unit_of_measurement: Minuten
+    notification_use_area_name:
+      name: "\U0001F514 Bereichsnamen in Benachrichtigungen verwenden"
+      description: Wenn aktiviert, wird der Bereichsname (z. B. "Wohnzimmer") statt
+        des Sensornamens in der Benachrichtigung verwendet.
+      default: false
+      selector:
+        boolean: {}
+    notification_sleep_mode:
+      name: "\U0001F514 Schlafmodus-Helfer"
+      description: "Wenn dieser Sensor (input_boolean) auf ON steht, werden keine Benachrichtigungen
+        gesendet. \n\n`Optional`"
+      default: []
+      selector:
+        entity:
+          filter:
+          - domain:
+            - input_boolean
+          multiple: false
+          reorder: false
     check_config:
       name: Konfiguration prüfen
       description: Mit diesem Boolean kannst du die grundlegende Plausibilitätsprüfung
@@ -683,6 +725,20 @@ variables:
   workday_sensor: !input workday_sensor
   check_config: !input check_config
   check_config_debuglevel: !input check_config_debuglevel
+  notification_devices: !input notification_devices
+  notification_timeout: !input notification_timeout
+  notification_use_area_name: !input notification_use_area_name
+  notification_sleep_mode: !input notification_sleep_mode
+  notification_action_id: '{{ ''CLOSE_SHUTTER__'' ~ blind }}'
+  notification_tag: '{{ (''fenster_offen_'' ~ (window_sensor | slugify)) if window_sensor
+    != [] else '''' }}'
+  notification_device_name_map: "{% set ns = namespace(device_names=[]) %} {% for
+    device_id in notification_devices %}\n  {% set device_name = device_attr(device_id,
+    \"name\") %}\n  {% if device_name %}\n    {% set ns.device_names = ns.device_names
+    + [\"mobile_app_\" + device_name | slugify] %}\n  {% endif %}\n{% endfor %} {{
+    ns.device_names }}\n"
+trigger_variables:
+  blind_tv: !input blind
 triggers:
 - trigger: numeric_state
   entity_id: !input shading_outdoor_temperatur_sensor
@@ -803,12 +859,95 @@ triggers:
   from: 'off'
   to: 'on'
   id: t_bv_1
+- trigger: state
+  entity_id: !input window_sensor
+  to: 'on'
+  for:
+    minutes: !input notification_timeout
+  id: t_notify_open_long
+- trigger: state
+  entity_id: !input window_sensor
+  to: 'off'
+  for:
+    seconds: 2
+  id: t_notify_closed
+- trigger: event
+  event_type: mobile_app_notification_action
+  event_data:
+    action: CLOSE_SHUTTER__{{ blind_tv }}
+  id: t_notify_close_action
 conditions:
 - or:
   - '{{ auto_shading }}'
   - '{{ auto_up }}'
   - '{{ auto_down }}'
+  - condition: trigger
+    id:
+    - t_notify_open_long
+    - t_notify_closed
+    - t_notify_close_action
 actions:
+- alias: Benachrichtigung bei zu lange offenem Fenster senden
+  if:
+  - condition: trigger
+    id: t_notify_open_long
+  - '{{ window_sensor != [] }}'
+  - '{{ not (notification_sleep_mode != [] and is_state(notification_sleep_mode,
+    ''on'')) }}'
+  - '{{ notification_device_name_map | length > 0 }}'
+  then:
+  - variables:
+      has_area: '{{ notification_use_area_name and area_name(window_sensor) is not
+        none }}'
+      window_label: '{{ area_name(window_sensor) if has_area else (state_attr(window_sensor,
+        ''friendly_name'') or window_sensor) }}'
+      title_text: '{{ (''Fenster offen in '' ~ window_label) if has_area else ''Fenster
+        offen'' }}'
+      message_text: '{{ ''Fenster '' ~ window_label ~ '' ist seit über '' ~ notification_timeout
+        ~ '' Minuten offen.'' }}'
+  - repeat:
+      for_each: '{{ notification_device_name_map }}'
+      sequence:
+      - alias: Push-Benachrichtigung senden
+        action: notify.{{ repeat.item }}
+        continue_on_error: true
+        data:
+          title: '{{ title_text }}'
+          message: '{{ message_text }}'
+          data:
+            tag: '{{ notification_tag }}'
+            actions:
+            - action: '{{ notification_action_id }}'
+              title: Rollladen schließen
+- alias: Benachrichtigung löschen, sobald Fenster wieder geschlossen ist
+  if:
+  - condition: trigger
+    id: t_notify_closed
+  - '{{ notification_device_name_map | length > 0 }}'
+  then:
+  - repeat:
+      for_each: '{{ notification_device_name_map }}'
+      sequence:
+      - alias: Benachrichtigung löschen
+        action: notify.{{ repeat.item }}
+        continue_on_error: true
+        data:
+          message: clear_notification
+          data:
+            tag: '{{ notification_tag }}'
+- alias: Rollladen über Benachrichtigungs-Button schließen
+  if:
+  - condition: trigger
+    id: t_notify_close_action
+  - '{{ trigger.event.data.action == notification_action_id }}'
+  then:
+  - repeat:
+      for_each: '{{ blind_entities|list }}'
+      sequence:
+      - alias: Rollladen schließen
+        action: cover.close_cover
+        target:
+          entity_id: '{{ repeat.item }}'
 - choose:
   - alias: Verschattung ein bzw. Rollladen hoch prüfen und ausführen
     conditions:
@@ -1194,7 +1333,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: time_up_early sollte früher
             liegen als time_up_late - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ today_at(time_up_early_non_workday) >= today_at(time_up_late) }}'
       then:
@@ -1203,7 +1342,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: time_up_early_non_workday
             sollte früher liegen als time_up_late - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ today_at(time_down_early) >= today_at(time_down_late) }}'
       then:
@@ -1212,7 +1351,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: time_down_early sollte früher
             liegen als time_down_late - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ shading_azimuth_in >= shading_azimuth_out }}'
       then:
@@ -1221,7 +1360,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: shading_azimuth_in sollte
             niedriger sein als shading_azimuth_out - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ shading_elevation_min >= shading_elevation_max }}'
       then:
@@ -1230,7 +1369,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: shading_elevation_min sollte
             niedriger sein als - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ shading_sun_brightness_in <= shading_sun_brightness_out }}'
       then:
@@ -1239,7 +1378,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: shading_sun_brightness_in
             sollte höher sein als shading_sun_brightness_out - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ (open_position - position_tolerance) <= (closed_position + position_tolerance)
         }}'
@@ -1249,7 +1388,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: open_position sollte höher
             sein als closed_position - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ (open_position - position_tolerance) <= (ventilate_position + position_tolerance)
         }}'
@@ -1259,7 +1398,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: open_position sollte höher
             sein als ventilate_position - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ (closed_position + position_tolerance) >= (ventilate_position - position_tolerance)
         }}'
@@ -1269,7 +1408,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: closed_position sollte niedriger
             sein als ventilate_position - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ (shading_blinds_position - position_tolerance) <= (closed_position + position_tolerance)}}'
       then:
@@ -1278,7 +1417,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: shading_blinds_position sollte
             höher sein als closed_position - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ (shading_blinds_position + position_tolerance) >= (open_position - position_tolerance)
         }}'
@@ -1288,7 +1427,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: shading_blinds_position sollte
             niedriger sein als open_position - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ ( (resident != [] ) and (not is_state(resident, [''false'', ''off'',''true'',
         ''on''])) ) }}'
@@ -1298,7 +1437,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: resident darf nur on/off/true/false
             sein - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ ( (adv_blind != [] ) and (not is_state(adv_blind, [''false'', ''off'',''true'',
         ''on''])) ) }}'
@@ -1308,7 +1447,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: adv_blind darf nur on/off/true/false
             sein - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ ( (temporary_disable_shading != [] ) and (not is_state(temporary_disable_shading,
         [''false'', ''off'',''true'', ''on''])) ) }}'
@@ -1318,7 +1457,7 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: temporary_disable_shading
             darf nur on/off/true/false sein - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
     - if:
       - '{{ state_attr(blind, ''current_position'') is none }}'
       then:
@@ -1327,5 +1466,5 @@ actions:
           level: '{{ check_config_debuglevel }}'
           message: 'New shading - Konfigurationsproblem: blind hat kein Attribut current_position
             - {{this.entity_id}}'
-          logger: blueprints.jmerifjKriwe1.new_shading
+          logger: blueprints.rolladensteuerung.verschattung
   - stop: Automatisierung stoppen - Reset
