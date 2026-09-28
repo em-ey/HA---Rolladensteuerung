@@ -1,5 +1,5 @@
 blueprint:
-  name: Neue Verschattung - automatische Steuerung für Sonnenschutz (2026 Update)
+  name: em-ey - Smarte Rolladensteuerung V1
   description: '**Version: 2026.01** <br /> Dies ist eine weitgehend vollständige Automatisierung
     für Rollläden. Es werden zwei Hauptbereiche abgedeckt: a) tägliches Hoch- und
     Runterfahren, b) Verschattung gegen zu viel Sonneneinstrahlung.
