@@ -31,657 +31,593 @@ blueprint:
   homeassistant:
     min_version: 2024.10.0
   input:
-    blind:
-      name: Rollladen
-      description: Welcher Rollladen soll automatisiert werden?
-      selector:
-        entity:
-          filter:
-          - domain:
-            - cover
-          multiple: false
-          reorder: false
-    auto_shading:
-      name: "\U0001F576️ Auto-Verschattung"
-      description: 'Die automatische Verschattungsfunktion aktivieren?
-
-
-        `Verschattung`'
-      default: true
-      selector:
-        boolean: {}
-    shading_blinds_position:
-      name: "\U0001F576️ Verschattungsposition"
-      description: 'Auf welche Position soll der Rollladen für die Verschattung gefahren
-        werden?
-
-
-        `Verschattung`'
-      default: 25
-      selector:
-        number:
-          min: 0.0
-          max: 100.0
-          unit_of_measurement: '%'
-          step: 1.0
-          mode: slider
-    shading_tilt_position:
-      name: "\U0001F576️Verschattungs-Neigungsposition"
-      description: 'Auf welche Neigungsposition (Tilt) soll das Cover für die Verschattung
-        gefahren werden?
-
-
-        `Verschattung`'
-      default: 50
-      selector:
-        number:
-          min: 0.0
-          max: 100.0
-          unit_of_measurement: '%'
-          step: 1.0
-          mode: slider
-    shading_sun_sensor:
-      name: "\U0001F576️ Sonnensensor für Verschattung"
-      description: 'Welcher Sensor liefert Attribute mit aktuellem Azimut und Elevation
-        der Sonne. Ich empfehle dringend, sun.sun zu verwenden
-
-
-        `Verschattung`'
-      default: sun.sun
-      selector:
-        entity:
-          filter:
-          - domain:
-            - sun
-          multiple: false
-          reorder: false
-    shading_azimuth_in:
-      name: "\U0001F576️ Verschattung Azimut ein"
-      description: 'Bei welchem minimalen Azimut trifft die Sonne auf das Fenster?
-        (Die Verschattung startet dann)
-
-        Es wird das Azimut-Attribut des Sonnensensors für die Verschattung verwendet.
-
-
-        `Verschattung`'
-      default: 95
-      selector:
-        number:
-          min: 0.0
-          max: 365.0
-          unit_of_measurement: °
-          step: 1.0
-          mode: slider
-    shading_azimuth_out:
-      name: "\U0001F576️ Verschattung Azimut aus"
-      description: 'Bei welchem maximalen Azimut trifft die Sonne auf das Fenster?
-        (Die Verschattung endet dann)
-
-        Es wird das Azimut-Attribut des Sonnensensors für die Verschattung verwendet.
-
-
-        `Verschattung`'
-      default: 265
-      selector:
-        number:
-          min: 0.0
-          max: 365.0
-          unit_of_measurement: °
-          step: 1.0
-          mode: slider
-    shading_elevation_min:
-      name: "\U0001F576️ Verschattung Elevation min"
-      description: 'Ab welcher Elevation der Sonne soll das Fenster verschattet werden?
-        (Hier ist es sinnvoll, umliegende Gebäude, Bäume usw. zu berücksichtigen).
-
-        Es wird das Elevation-Attribut des Sonnensensors für die Verschattung verwendet.
-
-
-        `Verschattung`'
-      default: 25
-      selector:
-        number:
-          min: 0.0
-          max: 90.0
-          unit_of_measurement: °
-          step: 1.0
-          mode: slider
-    shading_elevation_max:
-      name: "\U0001F576️ Verschattung Elevation max"
-      description: 'Was ist der maximale Wert für die Elevation? (In den meisten Fällen
-        sind 90 Grad wahrscheinlich der sinnvollste Wert. Dies kann jedoch aufgrund
-        umliegender Gebäude usw. auch anders sein.)
-
-        Es wird das Elevation-Attribut des Sonnensensors für die Verschattung verwendet.
-
-
-        `Verschattung`'
-      default: 90
-      selector:
-        number:
-          min: 0.0
-          max: 90.0
-          unit_of_measurement: °
-          step: 1.0
-          mode: slider
-    shading_outdoor_temperatur_sensor:
-      name: "\U0001F576️ Verschattung Temperatursensor 1"
-      description: "Dies ist der Haupttemperatursensor. (Hier kann z. B. die aktuelle
-        Außen- oder Innentemperatur als Kriterium verwendet werden).\nDieser Sensor
-        muss nicht definiert werden, wenn die Verschattung unabhängig davon erfolgen
-        soll. \n\n`Optional`\n\n`Verschattung`"
-      selector:
-        entity:
-          filter:
-          - domain:
-            - sensor
-          multiple: false
-          reorder: false
-      default: []
-    shading_min_temperatur:
-      name: "\U0001F576️ Verschattung Temperatursensor 1 min"
-      description: "Mindesttemperatur für Sensor 1, ab der die Verschattung erfolgen
-        soll. \n\n`Optional`\n\n`Verschattung`"
-      default: 18
-      selector:
-        number:
-          min: 0.0
-          max: 50.0
-          unit_of_measurement: °C
-          step: 1.0
-          mode: slider
-    shading_outdoor_temperatur_sensor2:
-      name: "\U0001F576️ Verschattung Temperatursensor 2"
-      description: "Dies ist ein zweiter Temperatursensor. (Hier kann z. B. ein Temperaturdifferenzsensor
-        als Kriterium verwendet werden. Oder, falls Sensor 1 die Außentemperatur ist,
-        kannst du hier die Innentemperatur verwenden).\nDieser Sensor muss nicht definiert
-        werden. \n\n`Optional`\n\n`Verschattung`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - sensor
-          multiple: false
-          reorder: false
-    shading_min_temperatur2:
-      name: "\U0001F576️ Verschattung Temperatursensor 2 min"
-      description: "Mindesttemperatur für Sensor 1, ab der die Verschattung erfolgen
-        soll. \n\n`Optional`\n\n`Verschattung`"
-      default: 18
-      selector:
-        number:
-          min: 0.0
-          max: 50.0
-          unit_of_measurement: °C
-          step: 1.0
-          mode: slider
-    brightness_sensor:
-      name: "\U0001F576️ Helligkeitssensor für Verschattung"
-      description: "Falls ein Helligkeitssensor für die Verschattung verwendet werden
-        soll, kann er hier definiert werden. \n\n`Optional`\n\n`Verschattung`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - sensor
-          multiple: false
-          reorder: false
-    shading_sun_brightness_in:
-      name: "\U0001F576️ Verschattung Helligkeit ein"
-      description: "Der minimale Helligkeitswert, ab dem die Verschattung starten
-        soll. (Muss über dem Wert von Helligkeit aus liegen!) \n\n`Optional`\n\n`Verschattung`"
-      default: 35000
-      selector:
-        number:
-          min: 0.0
-          max: 100000.0
-          unit_of_measurement: lx
-          step: 10.0
-          mode: slider
-    shading_sun_brightness_out:
-      name: "\U0001F576️ Verschattung Helligkeit aus"
-      description: "Der Helligkeitswert, ab dem die Verschattung nicht mehr nötig
-        ist. (Muss UNTER dem Wert von Helligkeit ein liegen!). \n\n`Optional`\n\n`Verschattung`"
-      default: 25000
-      selector:
-        number:
-          min: 0.0
-          max: 100000.0
-          unit_of_measurement: lx
-          step: 10.0
-          mode: slider
-    forecast_sensor:
-      name: "\U0001F576️ Vorhersage-Temperatur"
-      description: 'Ein weiterer Temperatursensor. In diesem Fall jedoch ausdrücklich
-        zur Verwendung mit einer Wettervorhersage.
-
-        Die Idee dahinter ist, dass es besonders im Frühling vorkommen kann, dass
-        der Wert von Temperatursensor 1 durch starke Sonneneinstrahlung überschritten
-        wird und die Verschattung starten würde. Im Frühling möchte man jedoch unter
-        Umständen keine Verschattung, sondern die Sonneneinstrahlung als willkommene,
-        kostenlose Heizung nutzen.
-
-        Über den Vorhersagesensor kann daher festgelegt werden, dass die Verschattung
-        erst ab einer erwarteten Tageshöchsttemperatur startet.
-
-
-        `Optional`
-
-
-        `Verschattung`'
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - weather
-          multiple: false
-          reorder: false
-    forecast_temp:
-      name: "\U0001F576️ Vorhersage-Temperatur"
-      description: "Mindesttemperatur für den Vorhersagesensor, ab der die Verschattung
-        erfolgen soll.\n**HINWEIS** - Wenn Temperatursensor 1 ebenfalls definiert
-        ist und dessen Temperatur über den hier festgelegten Wert steigt, gilt diese
-        Bedingung als ERFÜLLT (TRUE). \n\n`Optional`\n\n`Verschattung`"
-      default: 20
-      selector:
-        number:
-          min: 0.0
-          max: 50.0
-          unit_of_measurement: °C
-          step: 1.0
-          mode: slider
-    weather_conditions:
-      name: "\U0001F576️ Wetterbedingungen"
-      description: "Prüft beim Aktivieren der Verschattung die folgenden Wetterbedingungen.\n**HINWEIS**
-        - Der Vorhersagesensor muss definiert sein \n\n`Optional`\n\n`Verschattung`"
-      default:
-      - sunny
-      - partlycloudy
-      - cloudy
-      - clear
-      selector:
-        select:
-          multiple: true
-          options:
-          - clear-night
-          - clear
-          - cloudy
-          - fog
-          - hail
-          - lightning
-          - lightning-rainy
-          - partlycloudy
-          - pouring
-          - rainy
-          - snowy
-          - snowy-rainy
+    assignment_section:
+      name: Zuordnung
+      description: Der Rollladen, den diese Automation steuert.
+      icon: mdi:window-shutter
+      input:
+        blind:
+          name: Rollladen
+          description: Welcher Rollladen soll automatisiert werden?
+          selector:
+            entity:
+              filter:
+              - domain:
+                - cover
+              multiple: false
+              reorder: false
+    shading_section:
+      name: Verschattung
+      description: Automatische Beschattung anhand von Sonnenstand, Temperatur, Helligkeit und
+        Wettervorhersage.
+      icon: mdi:weather-sunny-alert
+      collapsed: true
+      input:
+        auto_shading:
+          name: Auto-Verschattung
+          description: Die automatische Verschattungsfunktion aktivieren?
+          default: true
+          selector:
+            boolean: {}
+        shading_blinds_position:
+          name: Verschattungsposition
+          description: Auf welche Position soll der Rollladen für die Verschattung gefahren werden?
+          default: 25
+          selector:
+            number:
+              min: 0.0
+              max: 100.0
+              unit_of_measurement: '%'
+              step: 1.0
+              mode: slider
+        shading_sun_sensor:
+          name: Sonnensensor
+          description: 'Welcher Sensor liefert Attribute mit aktuellem Azimut und Elevation der
+            Sonne. Empfohlen: sun.sun'
+          default: sun.sun
+          selector:
+            entity:
+              filter:
+              - domain:
+                - sun
+              multiple: false
+              reorder: false
+        shading_azimuth_in:
+          name: Azimut ein
+          description: Bei welchem minimalen Azimut trifft die Sonne auf das Fenster? (Die Verschattung
+            startet dann). Es wird das Azimut-Attribut des Sonnensensors verwendet.
+          default: 95
+          selector:
+            number:
+              min: 0.0
+              max: 365.0
+              unit_of_measurement: °
+              step: 1.0
+              mode: slider
+        shading_azimuth_out:
+          name: Azimut aus
+          description: Bei welchem maximalen Azimut trifft die Sonne auf das Fenster? (Die Verschattung
+            endet dann). Es wird das Azimut-Attribut des Sonnensensors verwendet.
+          default: 265
+          selector:
+            number:
+              min: 0.0
+              max: 365.0
+              unit_of_measurement: °
+              step: 1.0
+              mode: slider
+        shading_elevation_min:
+          name: Elevation min
+          description: Ab welcher Elevation der Sonne soll das Fenster verschattet werden? (Hier
+            lohnt es sich, umliegende Gebäude, Bäume usw. zu berücksichtigen.) Es wird das Elevation-Attribut
+            des Sonnensensors verwendet.
+          default: 25
+          selector:
+            number:
+              min: 0.0
+              max: 90.0
+              unit_of_measurement: °
+              step: 1.0
+              mode: slider
+        shading_elevation_max:
+          name: Elevation max
+          description: Maximaler Wert für die Elevation. In den meisten Fällen sind 90° sinnvoll,
+            je nach Umgebung kann das aber abweichen. Es wird das Elevation-Attribut des Sonnensensors
+            verwendet.
+          default: 90
+          selector:
+            number:
+              min: 0.0
+              max: 90.0
+              unit_of_measurement: °
+              step: 1.0
+              mode: slider
+        shading_outdoor_temperatur_sensor:
+          name: Temperatursensor 1
+          description: Haupttemperatursensor, z. B. Außen- oder Innentemperatur. Optional - kann
+            leer bleiben, wenn die Verschattung unabhängig davon erfolgen soll.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - sensor
+              multiple: false
+              reorder: false
+        shading_min_temperatur:
+          name: Temperatursensor 1 - Mindesttemperatur
+          description: Mindesttemperatur für Sensor 1, ab der die Verschattung erfolgen soll.
+          default: 18
+          selector:
+            number:
+              min: 0.0
+              max: 50.0
+              unit_of_measurement: °C
+              step: 1.0
+              mode: slider
+        shading_outdoor_temperatur_sensor2:
+          name: Temperatursensor 2
+          description: Optionaler zweiter Temperatursensor, z. B. ein Differenzsensor oder die
+            Innentemperatur, wenn Sensor 1 die Außentemperatur ist.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - sensor
+              multiple: false
+              reorder: false
+        shading_min_temperatur2:
+          name: Temperatursensor 2 - Mindesttemperatur
+          description: Mindesttemperatur für Sensor 2, ab der die Verschattung erfolgen soll.
+          default: 18
+          selector:
+            number:
+              min: 0.0
+              max: 50.0
+              unit_of_measurement: °C
+              step: 1.0
+              mode: slider
+        brightness_sensor:
+          name: Helligkeitssensor
+          description: Optionaler Helligkeitssensor für die Verschattung.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - sensor
+              multiple: false
+              reorder: false
+        shading_sun_brightness_in:
+          name: Helligkeit ein
+          description: Minimaler Helligkeitswert, ab dem die Verschattung startet. Muss über dem
+            Wert von "Helligkeit aus" liegen.
+          default: 35000
+          selector:
+            number:
+              min: 0.0
+              max: 100000.0
+              unit_of_measurement: lx
+              step: 10.0
+              mode: slider
+        shading_sun_brightness_out:
+          name: Helligkeit aus
+          description: Helligkeitswert, ab dem die Verschattung nicht mehr nötig ist. Muss unter
+            dem Wert von "Helligkeit ein" liegen.
+          default: 25000
+          selector:
+            number:
+              min: 0.0
+              max: 100000.0
+              unit_of_measurement: lx
+              step: 10.0
+              mode: slider
+        forecast_sensor:
+          name: Vorhersagesensor
+          description: Zusätzlicher Temperatursensor, explizit für eine Wettervorhersage. Nützlich,
+            damit im Frühling starke Sonneneinstrahlung nicht sofort zur Verschattung führt, wenn
+            die erwartete Tageshöchsttemperatur noch niedrig ist und die Sonne als kostenlose
+            Heizung willkommen ist. Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - weather
+              multiple: false
+              reorder: false
+        forecast_temp:
+          name: Vorhersage - Mindesttemperatur
+          description: 'Mindesttemperatur für den Vorhersagesensor, ab der die Verschattung erfolgen
+            soll. Hinweis: Ist Temperatursensor 1 ebenfalls definiert und übersteigt dessen Temperatur
+            diesen Wert, gilt die Bedingung ebenfalls als erfüllt. Optional.'
+          default: 20
+          selector:
+            number:
+              min: 0.0
+              max: 50.0
+              unit_of_measurement: °C
+              step: 1.0
+              mode: slider
+        weather_conditions:
+          name: Wetterbedingungen
+          description: 'Diese Wetterbedingungen werden beim Aktivieren der Verschattung geprüft.
+            Hinweis: Der Vorhersagesensor muss definiert sein. Optional.'
+          default:
           - sunny
-          - windy
-          - windy-variant
-          - exceptional
-          custom_value: false
-          sort: false
-    shading_waitingtime:
-      name: "\U0001F576️ Wartezeit für Verschattung EIN (in Sekunden)"
-      description: 'Um eine übermäßige Belastung des Motors zu verhindern, kann hier
-        eine Wartezeit für den Start der Verschattung definiert werden. Die Verschattung
-        STARTET dann erst, wenn die Bedingungen über die gesamte Wartezeit EIN hinweg
-        erfüllt sind.
-
-
-        `Verschattung`'
-      default: 300
-      selector:
-        number:
-          min: 0.0
-          max: 3600.0
-          unit_of_measurement: s
-          step: 1.0
-          mode: slider
-    shading_waitingtime_out:
-      name: "\U0001F576️ Wartezeit für Verschattung AUS (in Sekunden)"
-      description: 'Um eine übermäßige Belastung des Motors zu verhindern, kann hier
-        eine Wartezeit definiert werden. Die Verschattung ENDET dann, wenn EINE der
-        Bedingungen über die gesamte Wartezeit AUS hinweg NICHT erfüllt ist.
-
-
-        `Verschattung`'
-      default: 900
-      selector:
-        number:
-          min: 0.0
-          max: 3600.0
-          unit_of_measurement: s
-          step: 1.0
-          mode: slider
-    temporary_disable_shading:
-      name: "\U0001F576️ Verschattung vorübergehend deaktivieren"
-      description: "Es kann ein Sensor (input_boolean oder binary_sensor) definiert
-        werden, um die Verschattung vorübergehend zu deaktivieren (TRUE/ON). Dies
-        kann nützlich sein, wenn du die Automatisierung vorübergehend deaktivieren
-        möchtest (z. B. wegen der Steuerung durch andere Automatisierungen). \n\n`Optional`\n\n`Verschattung`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - input_boolean
-            - binary_sensor
-          multiple: false
-          reorder: false
-    auto_up:
-      name: "\U0001F305 Automatisch hoch"
-      description: Automatisierung für das Hochfahren des Rollladens aktivieren?
-      default: true
-      selector:
-        boolean: {}
-    auto_down:
-      name: "\U0001F306 Automatisch runter"
-      description: Automatisierung für das Runterfahren des Rollladens aktivieren?
-      default: true
-      selector:
-        boolean: {}
-    open_position:
-      name: "\U0001F305 Offen-Position"
-      description: Auf welche Position soll der Rollladen gefahren werden, um offen
-        zu sein?
-      default: 100
-      selector:
-        number:
-          min: 0.0
-          max: 100.0
-          unit_of_measurement: '%'
-          step: 1.0
-          mode: slider
-    closed_position:
-      name: "\U0001F306 Geschlossen-Position"
-      description: Auf welche Position soll der Rollladen gefahren werden, um geschlossen
-        zu sein?
-      default: 0
-      selector:
-        number:
-          min: 0.0
-          max: 100.0
-          unit_of_measurement: '%'
-          step: 1.0
-          mode: slider
-    position_tolerance:
-      name: Positionstoleranz
-      description: Toleranz, die beim Vergleich der aktuellen Position mit der Ziel-Position
-        angewendet werden soll
-      default: 0
-      selector:
-        number:
-          min: 0.0
-          max: 3.0
-          unit_of_measurement: '%'
-          step: 1.0
-          mode: slider
-    window_sensor:
-      name: Fenster- oder Türsensor
-      description: "Hiermit kann festgelegt werden, ob der Rollladen zu einem Fenster
-        oder einer (Außen-)Tür mit Fensteröffnungssensor gehört. Falls ja, kann eine
-        Lüftungsfunktion verwendet werden. Das bedeutet, dass beim Öffnen/Kippen des
-        Fensters die Lüftungsposition angefahren wird.\nDieser Sensor kann hier definiert
-        werden. \n\n`Optional`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - binary_sensor
-          multiple: false
-          reorder: false
-    auto_ventilate:
-      name: Automatisch lüften
-      description: Automatisierung für die Lüftung aktivieren?
-      default: true
-      selector:
-        boolean: {}
-    ventilate_position:
-      name: Lüftungsposition
-      description: "Auf welche Position soll der Rollladen fahren, wenn das Fenster/die
-        Tür geöffnet wird und der Rollladen geschlossen ist, um Lüftung zu ermöglichen?
-        Wird das Schließen ausgelöst und der window_sensor ist 'on', fährt der Rollladen
-        stattdessen auf diese Position, statt vollständig zu schließen\n\nSollte nicht
-        100 sein. Bitte in diesem Fall 99 verwenden \n\n`Optional`"
-      default: 30
-      selector:
-        number:
-          min: 0.0
-          max: 100.0
-          unit_of_measurement: '%'
-          step: 1.0
-          mode: slider
-    door:
-      name: Tür oder Fenster
-      description: "Gehört der Rollladen zu einem Fenster (FALSE) oder einer Tür (TRUE)?
-        Bei einer Tür wird versucht zu verhindern, dass der Rollladen heruntergefahren
-        wird, während die Tür offen ist, um ein Aussperren zu vermeiden. (ohne Gewähr!)
-        \n\n`Optional`"
-      default: 'false'
-      selector:
-        select:
-          options:
-          - label: Fenster
-            value: 'false'
-          - label: Tür
-            value: 'true'
-          multiple: false
-          custom_value: false
-          sort: false
-    brightness_sensor2:
-      name: Helligkeitssensor für Hoch- und Runterfahren
-      description: "Hier kann ein zusätzlicher Helligkeitssensor definiert werden,
-        der nur für das tägliche Hoch- und Runterfahren verwendet wird. (Freilassen,
-        wenn derselbe wie für die Verschattung verwendet werden soll). \n\n`Optional`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - sensor
-          multiple: false
-          reorder: false
-    brightness_up:
-      name: "\U0001F305 Helligkeit hoch"
-      description: "Der Helligkeitswert, ab dem der Rollladen geöffnet werden soll.
-        \n\n`Optional`"
-      default: 70
-      selector:
-        number:
-          min: 0.0
-          max: 1000.0
-          unit_of_measurement: lx
-          step: 10.0
-          mode: slider
-    brightness_down:
-      name: "\U0001F306 Helligkeit runter"
-      description: "Der Helligkeitswert, ab dem der Rollladen geschlossen werden soll.
-        (Sollte unter dem Wert zum Öffnen liegen.) \n\n`Optional`"
-      default: 10
-      selector:
-        number:
-          min: 0.0
-          max: 1000.0
-          unit_of_measurement: lx
-          step: 10.0
-          mode: slider
-    workday_sensor:
-      name: Sensor für Werktag/Nicht-Werktag
-      description: "Es kann gewünscht sein, einen Rollladen an Werktagen zu einer
-        anderen Zeit zu öffnen als an Nicht-Werktagen. Der entsprechende binäre Sensor
-        kann hier definiert werden. Falls nicht gesetzt, öffnet der Rollladen immer
-        zur Zeit time_up_early. \n\n`Optional`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - binary_sensor
-          multiple: false
-          reorder: false
-    time_up_early:
-      name: "\U0001F305 Zeit für Hochfahren - früh"
-      description: 'Die früheste Uhrzeit, zu der Rollläden geöffnet werden dürfen.
-        Der Rollladen wird geöffnet, wenn NACH dieser Zeit der definierte Helligkeitswert
-        hoch genug ist.
-
-        **HINWEIS** - Wenn ein Bewohner definiert ist, muss dieser ebenfalls wach
-        sein.'
-      default: 06:00:00
-      selector:
-        time: {}
-    time_up_early_non_workday:
-      name: "\U0001F305 Zeit für Hochfahren - früh an Nicht-Werktagen"
-      description: Wie direkt darüber, aber für Nicht-Werktage.
-      default: 07:00:00
-      selector:
-        time: {}
-    time_up_late:
-      name: "\U0001F305 Zeit für Hochfahren - spät"
-      description: 'Die späteste Uhrzeit, zu der der Rollladen geöffnet werden soll.
-        Wenn der erforderliche Helligkeitswert bis dahin NOCH NICHT erreicht wurde,
-        wird der Rollladen trotzdem geöffnet.
-
-        **HINWEIS** - Wenn ein Bewohner definiert ist und dieser noch schläft, wird
-        der Rollladen NICHT geöffnet. Er wird erst geöffnet, sobald der Bewohner aufgewacht
-        ist.'
-      default: 08:00:00
-      selector:
-        time: {}
-    time_down_early:
-      name: "\U0001F306 Zeit für Runterfahren - früh"
-      description: Die früheste Uhrzeit, zu der Rollläden geschlossen werden dürfen.
-        Der Rollladen wird geschlossen, wenn NACH dieser Zeit der definierte Helligkeitswert
-        niedrig genug ist.
-      default: '16:30:00'
-      selector:
-        time: {}
-    time_down_late:
-      name: "\U0001F306 Zeit für Runterfahren - spät"
-      description: Die späteste Uhrzeit, zu der der Rollladen geschlossen werden soll.
-        Wenn der erforderliche Helligkeitswert bis dahin NOCH NICHT erreicht wurde,
-        wird der Rollladen trotzdem geschlossen.
-      default: '22:00:00'
-      selector:
-        time: {}
-    resident:
-      name: "\U0001F305 Übersteuerungsmodus für das Öffnen und für ungeplantes Schließen
-        (auch Bewohner-Modus)"
-      description: "Mit diesem Schalter kann das automatische Öffnen des Rollladens
-        übersteuert werden. Wenn dieser Sensor (input_boolean oder binary_sensor)
-        auf ON gesetzt ist, öffnet sich der Rollladen nicht automatisch.\nDies kann
-        z. B. verwendet werden, um einen Bewohner für das Zimmer zu definieren. In
-        diesem Fall öffnet sich der Rollladen erst, wenn der Bewohner nicht mehr schläft.\nDazu
-        ist ein boolescher Sensor erforderlich, der TRUE/ON für Schlafen und FALSE
-        für Nicht-Schlafen zurückgibt. \nDer Rollladen schließt sich außerdem (ohne
-        Prüfung der definierten Zeiten), wenn dieser Sensor auf TRUE/ON wechselt (weil
-        der Bewohner schläft).  \n\n`Optional`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - input_boolean
-            - binary_sensor
-          multiple: false
-          reorder: false
-    adv_blind:
-      name: "\U0001F306 Übersteuerungsmodus für das Schließen (auch Weihnachtsmodus)"
-      description: "Mit diesem Schalter kann das automatische Schließen des Rollladens
-        übersteuert werden. Wenn dieser Sensor (input_boolean oder binary_sensor)
-        auf TRUE/ON gesetzt ist, schließt sich der Rollladen nicht automatisch.\nDies
-        kann z. B. für die Weihnachtszeit verwendet werden. Es kann aber auch z. B.
-        verwendet werden, um einen Rollladen nicht zu schließen, wenn es tagsüber
-        zu heiß war und deshalb nachts die kühlere Luft zirkulieren soll.\n**HINWEIS**
-        - der Rollladen wird danach nicht geschlossen. Es gibt (noch) keine Funktion,
-        die dies zu einem definierten späteren Zeitpunkt erledigt. Falls gewünscht,
-        muss das spätere Schließen außerhalb dieses Blueprints erfolgen. \n\n`Optional`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - input_boolean
-            - binary_sensor
-          multiple: false
-          reorder: false
-    notification_devices:
-      name: "\U0001F514 Benachrichtigungs-Geräte"
-      description: "Geräte mit der Home-Assistant-Companion-App, die benachrichtigt
-        werden sollen, wenn das Fenster zu lange offen ist. Leer lassen, wenn keine
-        Benachrichtigungen gewünscht sind. \n\n`Optional`"
-      default: []
-      selector:
-        device:
-          multiple: true
-          filter:
-          - integration: mobile_app
-    notification_timeout:
-      name: "\U0001F514 Benachrichtigung nach X Minuten (Fenster offen)"
-      description: "Nach wie vielen Minuten mit offenem Fenster eine Push-Benachrichtigung
-        gesendet werden soll. \n\n`Optional`"
-      default: 45
-      selector:
-        number:
-          min: 5.0
-          max: 240.0
-          step: 1.0
-          mode: slider
-          unit_of_measurement: Minuten
-    notification_use_area_name:
-      name: "\U0001F514 Bereichsnamen in Benachrichtigungen verwenden"
-      description: Wenn aktiviert, wird der Bereichsname (z. B. "Wohnzimmer") statt
-        des Sensornamens in der Benachrichtigung verwendet.
-      default: false
-      selector:
-        boolean: {}
-    notification_sleep_mode:
-      name: "\U0001F514 Schlafmodus-Helfer"
-      description: "Wenn dieser Sensor (input_boolean) auf ON steht, werden keine Benachrichtigungen
-        gesendet. \n\n`Optional`"
-      default: []
-      selector:
-        entity:
-          filter:
-          - domain:
-            - input_boolean
-          multiple: false
-          reorder: false
-    check_config:
-      name: Konfiguration prüfen
-      description: Mit diesem Boolean kannst du die grundlegende Plausibilitätsprüfung
-        der Konfiguration aktivieren oder deaktivieren.
-      default: false
-      selector:
-        boolean: {}
-    check_config_debuglevel:
-      name: Konfiguration prüfen - Debug-Level
-      description: 'Wähle das Debug-Level für Syslog-Meldungen im Falle von Konfigurationsproblemen
-
-        Bitte stelle sicher, dass dies zum Standard-Level deines Home-Assistant-Loggers
-        passt.'
-      default: info
-      selector:
-        select:
-          multiple: false
-          options:
-          - critical
-          - debug
-          - error
-          - info
-          - warning
-          custom_value: false
-          sort: false
+          - partlycloudy
+          - cloudy
+          - clear
+          selector:
+            select:
+              multiple: true
+              options:
+              - clear-night
+              - clear
+              - cloudy
+              - fog
+              - hail
+              - lightning
+              - lightning-rainy
+              - partlycloudy
+              - pouring
+              - rainy
+              - snowy
+              - snowy-rainy
+              - sunny
+              - windy
+              - windy-variant
+              - exceptional
+              custom_value: false
+              sort: false
+        shading_waitingtime:
+          name: Wartezeit EIN (Sekunden)
+          description: Wartezeit, bevor die Verschattung startet, um den Motor nicht unnötig zu
+            belasten. Die Verschattung startet erst, wenn die Bedingungen über die gesamte Wartezeit
+            hinweg erfüllt bleiben.
+          default: 300
+          selector:
+            number:
+              min: 0.0
+              max: 3600.0
+              unit_of_measurement: s
+              step: 1.0
+              mode: slider
+        shading_waitingtime_out:
+          name: Wartezeit AUS (Sekunden)
+          description: Wartezeit, bevor die Verschattung endet, um den Motor nicht unnötig zu
+            belasten. Die Verschattung endet erst, wenn eine Bedingung über die gesamte Wartezeit
+            hinweg nicht mehr erfüllt ist.
+          default: 900
+          selector:
+            number:
+              min: 0.0
+              max: 3600.0
+              unit_of_measurement: s
+              step: 1.0
+              mode: slider
+        temporary_disable_shading:
+          name: Verschattung vorübergehend deaktivieren
+          description: Sensor (input_boolean oder binary_sensor), mit dem sich die Verschattung
+            vorübergehend deaktivieren lässt, z. B. bei Steuerung durch andere Automatisierungen.
+            Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - input_boolean
+                - binary_sensor
+              multiple: false
+              reorder: false
+    daily_section:
+      name: Tagesablauf (Hoch/Runter)
+      description: Tägliches automatisches Öffnen und Schließen anhand von Uhrzeit und Helligkeit.
+      icon: mdi:sun-clock
+      collapsed: true
+      input:
+        auto_up:
+          name: Automatisch hoch
+          description: Automatisierung für das Hochfahren des Rollladens aktivieren?
+          default: true
+          selector:
+            boolean: {}
+        auto_down:
+          name: Automatisch runter
+          description: Automatisierung für das Runterfahren des Rollladens aktivieren?
+          default: true
+          selector:
+            boolean: {}
+        open_position:
+          name: Offen-Position
+          description: Auf welche Position soll der Rollladen gefahren werden, um offen zu sein?
+          default: 100
+          selector:
+            number:
+              min: 0.0
+              max: 100.0
+              unit_of_measurement: '%'
+              step: 1.0
+              mode: slider
+        closed_position:
+          name: Geschlossen-Position
+          description: Auf welche Position soll der Rollladen gefahren werden, um geschlossen
+            zu sein?
+          default: 0
+          selector:
+            number:
+              min: 0.0
+              max: 100.0
+              unit_of_measurement: '%'
+              step: 1.0
+              mode: slider
+        position_tolerance:
+          name: Positionstoleranz
+          description: Toleranz, die beim Vergleich der aktuellen Position mit der Ziel-Position
+            angewendet werden soll.
+          default: 0
+          selector:
+            number:
+              min: 0.0
+              max: 3.0
+              unit_of_measurement: '%'
+              step: 1.0
+              mode: slider
+        brightness_sensor2:
+          name: Helligkeitssensor (Hoch/Runter)
+          description: Zusätzlicher Helligkeitssensor nur für das tägliche Hoch- und Runterfahren.
+            Leer lassen, um denselben Sensor wie bei der Verschattung zu verwenden. Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - sensor
+              multiple: false
+              reorder: false
+        brightness_up:
+          name: Helligkeit hoch
+          description: Helligkeitswert, ab dem der Rollladen geöffnet werden soll. Optional.
+          default: 70
+          selector:
+            number:
+              min: 0.0
+              max: 1000.0
+              unit_of_measurement: lx
+              step: 10.0
+              mode: slider
+        brightness_down:
+          name: Helligkeit runter
+          description: Helligkeitswert, ab dem der Rollladen geschlossen werden soll. Sollte unter
+            dem Wert zum Öffnen liegen. Optional.
+          default: 10
+          selector:
+            number:
+              min: 0.0
+              max: 1000.0
+              unit_of_measurement: lx
+              step: 10.0
+              mode: slider
+        workday_sensor:
+          name: Werktags-Sensor
+          description: Binärer Sensor, um an Werktagen eine andere Öffnungszeit zu verwenden als
+            an Nicht-Werktagen. Ist nichts gesetzt, öffnet der Rollladen immer zur Zeit "Hochfahren
+            - früh". Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - binary_sensor
+              multiple: false
+              reorder: false
+        time_up_early:
+          name: Hochfahren - früh
+          description: 'Früheste Uhrzeit, zu der der Rollladen geöffnet werden darf. Er öffnet,
+            sobald danach der Helligkeitswert hoch genug ist. Hinweis: Ist ein Bewohner definiert,
+            muss dieser ebenfalls wach sein.'
+          default: 06:00:00
+          selector:
+            time: {}
+        time_up_early_non_workday:
+          name: Hochfahren - früh (Nicht-Werktag)
+          description: Wie "Hochfahren - früh", aber für Nicht-Werktage.
+          default: 07:00:00
+          selector:
+            time: {}
+        time_up_late:
+          name: Hochfahren - spät
+          description: 'Späteste Uhrzeit, zu der der Rollladen geöffnet werden soll, auch wenn
+            der Helligkeitswert noch nicht erreicht ist. Hinweis: Schläft ein definierter Bewohner
+            noch, öffnet der Rollladen erst nach dem Aufwachen.'
+          default: 08:00:00
+          selector:
+            time: {}
+        time_down_early:
+          name: Runterfahren - früh
+          description: Früheste Uhrzeit, zu der der Rollladen geschlossen werden darf. Er schließt,
+            sobald danach der Helligkeitswert niedrig genug ist.
+          default: '16:30:00'
+          selector:
+            time: {}
+        time_down_late:
+          name: Runterfahren - spät
+          description: Späteste Uhrzeit, zu der der Rollladen geschlossen werden soll, auch wenn
+            der Helligkeitswert noch nicht erreicht ist.
+          default: '22:00:00'
+          selector:
+            time: {}
+    ventilation_section:
+      name: Fenster & Lüftung
+      description: Reaktion auf geöffnete Fenster/Türen und die Lüftungsposition.
+      icon: mdi:window-open-variant
+      collapsed: true
+      input:
+        window_sensor:
+          name: Fenster- oder Türsensor
+          description: 'Fensterkontakt für dieses Fenster/diese Tür. Wird hier ein Sensor gewählt,
+            steht die Lüftungsfunktion zur Verfügung: Beim Öffnen/Kippen des Fensters fährt der
+            Rollladen in die Lüftungsposition. Optional.'
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - binary_sensor
+              multiple: false
+              reorder: false
+        auto_ventilate:
+          name: Automatisch lüften
+          description: Automatisierung für die Lüftung aktivieren?
+          default: true
+          selector:
+            boolean: {}
+        ventilate_position:
+          name: Lüftungsposition
+          description: Position, in die der Rollladen fährt, wenn das Fenster geöffnet wird bzw.
+            geschlossen werden soll, während das Fenster offen ist. Sollte nicht 100 sein - bitte
+            in dem Fall 99 verwenden. Optional.
+          default: 30
+          selector:
+            number:
+              min: 0.0
+              max: 100.0
+              unit_of_measurement: '%'
+              step: 1.0
+              mode: slider
+        door:
+          name: Tür oder Fenster
+          description: Gehört der Rollladen zu einem Fenster oder einer Tür? Bei einer Tür wird
+            versucht zu verhindern, dass der Rollladen heruntergefahren wird, während die Tür
+            offen ist, um ein Aussperren zu vermeiden (ohne Gewähr). Optional.
+          default: 'false'
+          selector:
+            select:
+              options:
+              - label: Fenster
+                value: 'false'
+              - label: Tür
+                value: 'true'
+              multiple: false
+              custom_value: false
+              sort: false
+    override_section:
+      name: Übersteuerung
+      description: Manuelle Übersteuerung von Öffnen (Bewohner-Modus) und Schließen (Weihnachtsmodus).
+      icon: mdi:hand-back-right-off
+      collapsed: true
+      input:
+        resident:
+          name: Bewohner-Modus (Öffnen / ungeplantes Schließen)
+          description: 'Schalter zur Übersteuerung des automatischen Öffnens: Ist dieser Sensor
+            an, öffnet der Rollladen nicht automatisch - z. B. weil der Bewohner noch schläft.
+            Wechselt der Sensor auf An, schließt der Rollladen zusätzlich sofort (ohne Zeitprüfung).
+            Benötigt einen booleschen Sensor (An = Schlafen). Optional.'
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - input_boolean
+                - binary_sensor
+              multiple: false
+              reorder: false
+        adv_blind:
+          name: Weihnachtsmodus (Schließen übersteuern)
+          description: 'Schalter zur Übersteuerung des automatischen Schließens, z. B. für die
+            Weihnachtszeit oder um nachts kühlere Luft hereinzulassen. Hinweis: Der Rollladen
+            wird danach nicht automatisch nachgeholt - das spätere Schließen muss ggf. separat
+            erfolgen. Optional.'
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - input_boolean
+                - binary_sensor
+              multiple: false
+              reorder: false
+    notification_section:
+      name: Benachrichtigungen
+      description: Push-Benachrichtigungen bei zu lange offenem Fenster.
+      icon: mdi:bell-outline
+      collapsed: true
+      input:
+        notification_devices:
+          name: Benachrichtigungs-Geräte
+          description: Geräte mit der Home-Assistant-Companion-App, die benachrichtigt werden
+            sollen, wenn das Fenster zu lange offen ist. Leer lassen, wenn keine Benachrichtigungen
+            gewünscht sind. Optional.
+          default: []
+          selector:
+            device:
+              multiple: true
+              filter:
+              - integration: mobile_app
+        notification_timeout:
+          name: Timeout Fenster offen (Minuten)
+          description: Nach wie vielen Minuten mit offenem Fenster eine Push-Benachrichtigung
+            gesendet werden soll. Optional.
+          default: 45
+          selector:
+            number:
+              min: 5.0
+              max: 240.0
+              step: 1.0
+              mode: slider
+              unit_of_measurement: Minuten
+        notification_use_area_name:
+          name: Bereichsnamen verwenden
+          description: Wenn aktiviert, wird der Bereichsname (z. B. "Wohnzimmer") statt des Sensornamens
+            in der Benachrichtigung verwendet.
+          default: false
+          selector:
+            boolean: {}
+        notification_sleep_mode:
+          name: Schlafmodus-Helfer
+          description: Ist dieser Sensor (input_boolean) an, werden keine Benachrichtigungen gesendet.
+            Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+              - domain:
+                - input_boolean
+              multiple: false
+              reorder: false
+    diagnostics_section:
+      name: Fehlerprüfung
+      description: Optionale Plausibilitätsprüfung der Konfiguration.
+      icon: mdi:file-check-outline
+      collapsed: true
+      input:
+        check_config:
+          name: Konfiguration prüfen
+          description: Grundlegende Plausibilitätsprüfung der Konfiguration aktivieren oder deaktivieren.
+          default: false
+          selector:
+            boolean: {}
+        check_config_debuglevel:
+          name: Debug-Level
+          description: Debug-Level für Syslog-Meldungen bei Konfigurationsproblemen. Sollte zum
+            Standard-Level deines Home-Assistant-Loggers passen.
+          default: info
+          selector:
+            select:
+              multiple: false
+              options:
+              - critical
+              - debug
+              - error
+              - info
+              - warning
+              custom_value: false
+              sort: false
 mode: restart
 max_exceeded: silent
 variables:
   blind: !input blind
-  blind_entities: '{{ expand(blind) | map(attribute=''entity_id'') | list }}'
   brightness_sensor: !input brightness_sensor
   shading_sun_sensor: !input shading_sun_sensor
   shading_outdoor_temperatur_sensor: !input shading_outdoor_temperatur_sensor
@@ -693,7 +629,6 @@ variables:
   shading_min_temperatur: !input shading_min_temperatur
   shading_min_temperatur2: !input shading_min_temperatur2
   shading_blinds_position: !input shading_blinds_position
-  shading_tilt_position: !input shading_tilt_position
   shading_sun_brightness_in: !input shading_sun_brightness_in
   shading_sun_brightness_out: !input shading_sun_brightness_out
   shading_waitingtime: !input shading_waitingtime
@@ -941,13 +876,10 @@ actions:
     id: t_notify_close_action
   - '{{ trigger.event.data.action == notification_action_id }}'
   then:
-  - repeat:
-      for_each: '{{ blind_entities|list }}'
-      sequence:
-      - alias: Rollladen schließen
-        action: cover.close_cover
-        target:
-          entity_id: '{{ repeat.item }}'
+  - alias: Rollladen schließen
+    action: cover.close_cover
+    target:
+      entity_id: '{{ blind }}'
 - choose:
   - alias: Verschattung ein bzw. Rollladen hoch prüfen und ausführen
     conditions:
@@ -1027,27 +959,12 @@ actions:
           - alias: Die in shading_waitingtime festgelegte Anzahl Sekunden warten
             delay:
               seconds: !input shading_waitingtime
-        - repeat:
-            for_each: '{{ blind_entities|list }}'
-            sequence:
-            - alias: 1-3 Sekunden zufällig warten
-              delay: 00:00:{{ (range(1, 3)|random|int) }}
-            - alias: Rollladen in Verschattungsposition fahren
-              action: cover.set_cover_position
-              data:
-                position: !input shading_blinds_position
-              target:
-                entity_id: '{{ repeat.item }}'
-            - if:
-              - '{{ state_attr(repeat.item, ''current_tilt_position'') != ''None''
-                }}'
-              then:
-              - alias: Rollladen in Neigungsposition fahren
-                action: cover.set_cover_tilt_position
-                data:
-                  tilt_position: !input shading_tilt_position
-                target:
-                  entity_id: '{{ repeat.item }}'
+        - alias: Rollladen in Verschattungsposition fahren
+          action: cover.set_cover_position
+          data:
+            position: !input shading_blinds_position
+          target:
+            entity_id: '{{ blind }}'
         - stop: Automatisierung stoppen
       - alias: Öffnen prüfen
         conditions:
@@ -1098,26 +1015,21 @@ actions:
               - '{{ ( (brightness_sensor2 == [] and brightness_sensor != []) and (states(brightness_sensor)
                 | int(default=brightness_up) >= brightness_up) ) }}'
         sequence:
-        - repeat:
-            for_each: '{{ blind_entities|list }}'
-            sequence:
-            - alias: 1-3 Sekunden zufällig warten
-              delay: 00:00:{{ (range(1, 3)|random|int) }}
-            - if:
-              - '{{ open_position == 100 }}'
-              then:
-              - alias: Rollladen in Offen-Position fahren
-                action: cover.open_cover
-                data: {}
-                target:
-                  entity_id: '{{ repeat.item }}'
-              else:
-              - alias: Rollladen in Offen-Position fahren
-                action: cover.set_cover_position
-                data:
-                  position: !input open_position
-                target:
-                  entity_id: '{{ repeat.item }}'
+        - if:
+          - '{{ open_position == 100 }}'
+          then:
+          - alias: Rollladen in Offen-Position fahren
+            action: cover.open_cover
+            data: {}
+            target:
+              entity_id: '{{ blind }}'
+          else:
+          - alias: Rollladen in Offen-Position fahren
+            action: cover.set_cover_position
+            data:
+              position: !input open_position
+            target:
+              entity_id: '{{ blind }}'
         - stop: Automatisierung stoppen
       default:
       - stop: Automatisierung stoppen
@@ -1164,40 +1076,28 @@ actions:
       - '{{ ( (window_sensor != []) and (is_state(window_sensor, ''on'') ) ) }}'
       - '{{ auto_ventilate }}'
       then:
-      - repeat:
-          for_each: '{{ blind_entities|list }}'
-          sequence:
-          - alias: Rollladen in Lüftungsposition fahren
-            action: cover.set_cover_position
-            data:
-              position: !input ventilate_position
-            target:
-              entity_id: '{{ repeat.item }}'
-          - alias: 1-3 Sekunden zufällig warten
-            delay: 00:00:{{ (range(1, 3)|random|int) }}
+      - alias: Rollladen in Lüftungsposition fahren
+        action: cover.set_cover_position
+        data:
+          position: !input ventilate_position
+        target:
+          entity_id: '{{ blind }}'
       else:
-      - repeat:
-          for_each: '{{ blind_entities|list }}'
-          sequence:
-          - alias: 1-3 Sekunden zufällig warten
-            delay: 00:00:{{ (range(1, 3)|random|int) }}
-          - if:
-            - '{{ open_position == 100 }}'
-            then:
-            - alias: Rollladen in Offen-Position fahren
-              action: cover.open_cover
-              data: {}
-              target:
-                entity_id: '{{ repeat.item }}'
-            else:
-            - alias: Rollladen in Offen-Position fahren
-              action: cover.set_cover_position
-              data:
-                position: !input open_position
-              target:
-                entity_id: '{{ repeat.item }}'
-          - alias: 1-3 Sekunden zufällig warten
-            delay: 00:00:{{ (range(1, 3)|random|int) }}
+      - if:
+        - '{{ open_position == 100 }}'
+        then:
+        - alias: Rollladen in Offen-Position fahren
+          action: cover.open_cover
+          data: {}
+          target:
+            entity_id: '{{ blind }}'
+        else:
+        - alias: Rollladen in Offen-Position fahren
+          action: cover.set_cover_position
+          data:
+            position: !input open_position
+          target:
+            entity_id: '{{ blind }}'
     - stop: Automatisierung stoppen
   - alias: Schließen des Rollladens prüfen
     conditions:
@@ -1267,38 +1167,28 @@ actions:
       - '{{ ( (window_sensor != []) and (is_state(window_sensor, ''on'') ) ) }}'
       - '{{ auto_ventilate }}'
       then:
-      - repeat:
-          for_each: '{{ blind_entities|list }}'
-          sequence:
-          - alias: Rollladen in Lüftungsposition fahren
-            action: cover.set_cover_position
-            data:
-              position: !input ventilate_position
-            target:
-              entity_id: '{{ repeat.item }}'
-          - alias: 1-3 Sekunden zufällig warten
-            delay: 00:00:{{ (range(1, 3)|random|int) }}
+      - alias: Rollladen in Lüftungsposition fahren
+        action: cover.set_cover_position
+        data:
+          position: !input ventilate_position
+        target:
+          entity_id: '{{ blind }}'
       else:
-      - repeat:
-          for_each: '{{ blind_entities|list }}'
-          sequence:
-          - if:
-            - '{{ closed_position == 0 }}'
-            then:
-            - alias: Rollladen in Geschlossen-Position fahren
-              action: cover.close_cover
-              data: {}
-              target:
-                entity_id: '{{ repeat.item }}'
-            else:
-            - alias: Rollladen in Geschlossen-Position fahren
-              action: cover.set_cover_position
-              data:
-                position: !input closed_position
-              target:
-                entity_id: '{{ repeat.item }}'
-          - alias: 1-3 Sekunden zufällig warten
-            delay: 00:00:{{ (range(1, 3)|random|int) }}
+      - if:
+        - '{{ closed_position == 0 }}'
+        then:
+        - alias: Rollladen in Geschlossen-Position fahren
+          action: cover.close_cover
+          data: {}
+          target:
+            entity_id: '{{ blind }}'
+        else:
+        - alias: Rollladen in Geschlossen-Position fahren
+          action: cover.set_cover_position
+          data:
+            position: !input closed_position
+          target:
+            entity_id: '{{ blind }}'
     - stop: Automatisierung stoppen
   - alias: Fenstersensor - geöffnet
     conditions:
@@ -1310,17 +1200,12 @@ actions:
       >= closed_position - position_tolerance)}}'
     - '{{ ( (window_sensor != []) and (is_state(window_sensor, ''on'')) ) }}'
     sequence:
-    - repeat:
-        for_each: '{{ blind_entities|list }}'
-        sequence:
-        - alias: Rollladen in Lüftungsposition fahren
-          action: cover.set_cover_position
-          data:
-            position: !input ventilate_position
-          target:
-            entity_id: '{{ repeat.item }}'
-        - alias: 1-3 Sekunden zufällig warten
-          delay: 00:00:{{ (range(1, 3)|random|int) }}
+    - alias: Rollladen in Lüftungsposition fahren
+      action: cover.set_cover_position
+      data:
+        position: !input ventilate_position
+      target:
+        entity_id: '{{ blind }}'
   default:
   - if:
     - '{{ check_config }}'
