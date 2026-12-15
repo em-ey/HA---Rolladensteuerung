@@ -914,6 +914,25 @@ actions:
       - condition: trigger
         id: t_bo_6
     sequence:
+    - alias: Wettervorhersage-Prüfung vorbereiten
+      variables:
+        forecast_temp_ok: true
+    - if:
+      - '{{ forecast_sensor != [] }}'
+      then:
+      - alias: Tagesvorhersage abrufen (weather.get_forecasts)
+        continue_on_error: true
+        action: weather.get_forecasts
+        target:
+          entity_id: '{{ forecast_sensor }}'
+        data:
+          type: daily
+        response_variable: forecast_response
+      - alias: Vorhersagetemperatur auswerten
+        variables:
+          forecast_temp_ok: >-
+            {% set fc = ((forecast_response | default({}, true)).get(forecast_sensor, {})).get('forecast', []) %}
+            {{ (fc[0].get('temperature') | float(default=forecast_temp) if fc | count > 0 else forecast_temp) >= forecast_temp }}
     - choose:
       - alias: Verschattung ein prüfen
         conditions:
@@ -942,8 +961,7 @@ actions:
           - or:
             - '{{ ( forecast_sensor == [] ) and (shading_outdoor_temperatur_sensor
               == [] ) }}'
-            - '{{ ( forecast_sensor != [] ) and ( state_attr(forecast_sensor, ''forecast'')[0].temperature
-              | int(default=forecast_temp) >= forecast_temp ) }}'
+            - '{{ ( forecast_sensor != [] ) and forecast_temp_ok }}'
             - '{{ (shading_outdoor_temperatur_sensor != [] ) and (states(shading_outdoor_temperatur_sensor)
               | int(default=forecast_temp) >= forecast_temp) }}'
           - '{{ ( forecast_sensor == [] ) or (states(forecast_sensor) in weather_conditions)
