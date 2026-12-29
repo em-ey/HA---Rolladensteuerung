@@ -615,7 +615,6 @@ blueprint:
               custom_value: false
               sort: false
 mode: restart
-max_exceeded: silent
 variables:
   blind: !input blind
   brightness_sensor: !input brightness_sensor
